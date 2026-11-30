@@ -1,101 +1,101 @@
-# TRAZA+ actualizado — importación inteligente de Excel
+# TRAZA+
+### Sistema de trazabilidad y seguimiento logístico
 
-## Qué cambia
-- La carga Excel está únicamente dentro de **Conexión SAP EWM**.
-- El menú lateral no debe tener una opción independiente para Excel.
-- El importador detecta la hoja y la fila de encabezados, reconoce nombres equivalentes de columnas y asigna los campos automáticamente.
-- No es necesario renombrar, mover, borrar ni editar columnas del archivo de origen.
-- El libro original se procesa en memoria y no se guarda en el repositorio.
-- La aplicación no inventa ubicación, eventos, etapas ni tiempos ausentes en el Excel.
+## 1. Descripción del proyecto
 
-## Instalar y ejecutar
-1. Descomprime el ZIP.
-2. Abre la carpeta en VS Code.
-3. Ejecuta `INICIAR_EN_WINDOWS.bat`.
-4. Abre `http://127.0.0.1:5000`.
+TRAZA+ es una aplicación web desarrollada para apoyar el seguimiento y control de las operaciones logísticas de un Centro de Distribución (CEDI).
 
-También puedes ejecutar:
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
+El proyecto surge de la necesidad de contar con una herramienta centralizada que permita consultar la información de pedidos, documentos, materiales y etapas operativas, facilitando la visibilidad de los procesos internos de distribución.
+
+La aplicación utiliza información proveniente de archivos Excel exportados desde SAP Extended Warehouse Management (SAP EWM), permitiendo organizar y visualizar los datos mediante una interfaz orientada a las necesidades del área de operaciones.
+
+## 2. Objetivo del proyecto
+
+Desarrollar una herramienta de trazabilidad logística que facilite el seguimiento de los pedidos dentro del Centro de Distribución, proporcionando información organizada y accesible para mejorar el control operativo, la consulta de datos y la identificación de novedades durante el proceso de despacho.
+
+## 3. Funcionalidades principales
+
+- **Importación de información:** carga y procesamiento de archivos Excel provenientes de SAP EWM.
+- **Consulta de pedidos:** visualización de pedidos, documentos, posiciones y materiales.
+- **Identificación logística:** consulta de unidades de transporte (DT) y unidades de manipulación (UMp).
+- **Ubicaciones de almacén:** representación de las ubicaciones asociadas a los registros importados.
+- **Seguimiento operativo:** visualización de las etapas y estados disponibles de los pedidos.
+- **Alertas y demoras:** consulta de novedades y estados identificados a partir de la información disponible.
+
+## 4. Alcance
+
+TRAZA+ está orientado a facilitar la consulta y el seguimiento de información logística dentro del CEDI.
+
+Actualmente contempla la importación de extractos Excel de SAP EWM. La conexión directa con SAP EWM requiere configuración técnica, disponibilidad de servicios y autorización del área de TI.
+
+Los estados, ubicaciones y etapas generados para escenarios de prueba se identifican como información simulada y no representan necesariamente eventos reales del sistema SAP.
+
+## 5. Tecnologías utilizadas
+
+- Python
+- Flask
+- HTML5
+- CSS3
+- JavaScript
+- OpenPyXL
+- Pandas
+
+## 6. Instalación y ejecución
+
+**Clonar el repositorio**
+
+```bash
+git clone URL_DEL_REPOSITORIO
+cd TRAZA_PLUS
 ```
 
-## Dónde está la carga
-En TRAZA+, abre **Conexión SAP EWM** y selecciona **Excel · Archivo de datos de SAP EWM**. Allí aparece el panel de importación. Si todavía ves una carga lateral, estás ejecutando otra carpeta o una versión anterior: detén el servidor, reemplaza la carpeta completa por esta versión y recarga con `Ctrl+F5`.
+**Crear el entorno virtual**
 
-## Interpretación automática
-El importador busca encabezados equivalentes a:
-- Número del documento
-- Posición de documento
-- Pedido cliente
-- Prod. / Material
-- Cantidad
-- Unidad de medida
-- Ctd.total solicit.
-- Fase
-- Unidad de transporte
-- Transportista
-- Itinerario
-- Destinatario mcía.
-- Fecha de salida de mercancías
-- Número de lote, peso y volumen
+```bash
+python -m venv .venv
+```
 
-Se requieren documento, posición, material, cantidad y unidad de medida. Los demás campos se usan cuando existen. Se detectan encabezados en las primeras 30 filas y se procesa la primera hoja que coincide.
+**Instalar dependencias**
 
-## Límites de interpretación
-- `Fecha de salida de mercancías` confirma únicamente el evento de salida registrado.
-- La columna `Fase` se conserva como fase de origen; no se traduce a una etapa interna distinta si no existe una equivalencia confirmada.
-- No se calculan demoras sin fechas de inicio por etapa y umbrales aprobados.
-- Si el archivo no tiene ubicación interna, TRAZA+ muestra que no está disponible.
-- DT y UMp se distinguen. La unidad de transporte no se convierte en UMp.
-- Las columnas de escenario TRAZA+ siguen identificándose como simuladas.
+Windows:
 
-## Seguridad
-Utiliza únicamente extractos autorizados para pruebas. No incluyas archivos operativos ni credenciales en el ZIP. La aplicación local no incorpora autenticación y no debe publicarse en internet ni usarse en producción sin controles corporativos.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
+**Iniciar la aplicación**
 
-## Estructura de Excel EWM validada con `Datos EWM1.xlsx`
+```bash
+python app.py
+```
 
-El importador fue ajustado con un extracto real de referencia de 33 columnas y aproximadamente 39.067 filas válidas. Reconoce los encabezados originales sin exigir que el usuario los cambie y conserva la hoja original.
+Acceder desde el navegador:
 
-Tratamiento especial de este formato:
-- La primera columna `Unidad de medida` corresponde a `Cantidad`; la segunda columna con el mismo encabezado corresponde a `Ctd.total solicit.`. El importador distingue ambas por su posición.
-- `Fase` y `Posición de fase` se conservan como identificadores de EWM. No se convierten automáticamente en estados como picking, alistamiento o despacho.
-- `Fecha de salida de mercancías` se conserva como fecha informada. No cambia por sí sola el estado del pedido a `Despachado`.
-- En el archivo de referencia existen fechas posteriores a la fecha actual del análisis (incluidas fechas de diciembre de 2026 y posteriores). Antes de usar ese campo para medir despachos reales, el responsable de EWM debe confirmar si representa fecha real o prevista.
-- Cuando `Pedido cliente` está vacío, el número de documento se usa como clave provisional para no perder las líneas del registro.
-- No se calculan demoras, pedidos activos ni cantidades en alistamiento cuando el extracto no contiene los estados y marcas de tiempo necesarios. Esos KPI se muestran como no disponibles en vez de inventar valores.
+```text
+http://127.0.0.1:5000
+```
 
-El Excel de referencia no se modifica durante la importación.
+## 7. Despliegue en Render
 
+**Build Command**
 
-## Distribución de la carga Excel y regla de fecha
-- La opción de carga Excel está dentro de **Conexión SAP EWM**, debajo de la tarjeta **SAP TM - EWM PRD**.
-- No existe una opción independiente de Excel en el menú lateral.
-- `Fecha de salida de mercancías`: fecha futura = **Programado para despacho**; fecha de hoy o anterior = **Despachado**.
-- Si un pedido tiene fechas mezcladas, se marca **Fechas mixtas / revisar despacho** para evitar una clasificación incorrecta.
+```bash
+pip install -r requirements.txt
+```
 
+**Start Command**
 
-## Corrección de consulta de pedidos (error HTTP 500)
-- Se corrigió la búsqueda para aceptar unidades de transporte representadas como texto o como objetos.
-- Se normalizaron los campos que utiliza la tabla de seguimiento y el detalle del pedido.
-- Cada pedido ahora expone el tipo de identificador, documentos relacionados, fechas de salida, DT y campos de búsqueda compatibles con la interfaz.
-- La consulta de detalle convierte el identificador a texto antes de compararlo, evitando errores con identificadores numéricos.
+```bash
+gunicorn --timeout 180 --workers 1 --bind 0.0.0.0:$PORT app:app
+```
 
+## 8. Seguridad y manejo de información
 
-## Despliegue en Render
-- Tipo de servicio: Web Service.
-- Runtime: Python 3.
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `gunicorn --bind 0.0.0.0:$PORT app:app`
-- La aplicación no incluye autenticación ni almacenamiento persistente para los Excel importados. No publicar ni cargar datos operativos reales sin autorización de TI y controles de acceso adecuados. Los datos cargados en memoria se pierden al reiniciar o volver a desplegar el servicio.
+- No almacenar credenciales ni contraseñas en el repositorio.
+- No publicar archivos con información operativa confidencial.
+- Utilizar archivos de prueba anonimizados para validaciones.
+- Configurar las variables sensibles directamente en el entorno de despliegue.
 
+---
 
-## Actualización: integración de UPM, ubicaciones y pasos simulados
-- El importador reconoce `UPM simulada TRAZA+ (FICTICIA)` y alias UPM/UMp.
-- Reconoce `Ubicación de almacén (FICTICIA)` y la muestra como dato simulado, no como ubicación real de SAP.
-- Reconoce `Paso 1 - Inicio (FICTICIO)`, `Paso 2 - Proceso (FICTICIO)` y `Paso 3 - Cierre (FICTICIO)`.
-- El detalle del pedido muestra las tres fases, UPM relacionadas y ubicación de prueba.
-- La sección Alertas y demoras cambia a un tablero de avance simulado cuando la fuente es Excel. No inventa demoras ni SLA; las alertas reales requieren marcas de tiempo y umbrales aprobados.
-- Para Render, usar Start Command: `gunicorn --timeout 180 --workers 1 --bind 0.0.0.0:$PORT app:app`.
+**TRAZA+ | Trazabilidad logística para centros de distribución.**
